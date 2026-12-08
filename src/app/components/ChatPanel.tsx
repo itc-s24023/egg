@@ -5,7 +5,6 @@ type ChatPanelProps = {
   character: Character;
   message: string;
   sending: boolean;
-  error: string;
   onMessageChange: (message: string) => void;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 };
@@ -14,7 +13,6 @@ export default function ChatPanel({
   character,
   message,
   sending,
-  error,
   onMessageChange,
   onSubmit,
 }: ChatPanelProps) {
@@ -30,7 +28,7 @@ export default function ChatPanel({
   return (
     <section className="chat card">
       <h2>おはなし</h2>
-      <div className="messages" ref={messagesRef}>
+      <div className="messages" ref={messagesRef} aria-live="polite">
         {character.messages.map((item) => (
           <p className={item.role === "user" ? "user" : "assistant"} key={item.id}>
             {item.content}
@@ -45,7 +43,6 @@ export default function ChatPanel({
         />
         <button disabled={sending}>送る</button>
       </form>
-      {error && <p className="error">{error}</p>}
     </section>
   );
 }

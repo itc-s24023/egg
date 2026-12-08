@@ -14,11 +14,13 @@ type CarePanelProps = {
 
 export default function CarePanel({ canFeed, canPlay, canSleep, sleepsToday, onCare }: CarePanelProps) {
   return (
-    <section className="care card">
+    <section className="care compact-care card">
       <h2>お世話する</h2>
-      {!canFeed && <p className="hint">ごはんをあげるには、AIと1回会話してください。</p>}
-      {!canPlay && <p className="hint">遊ぶには、じゃんけんかミニゲームを1回プレイしてください。</p>}
-      <p className="hint">寝かせる：本日 {sleepsToday}/2回</p>
+      <p className="hint">
+        {!canFeed || !canPlay ? "ごはん・遊ぶは会話/ゲーム後に解放" : ""}
+        {(!canFeed || !canPlay) && " · "}
+        ねんね {sleepsToday}/2
+      </p>
       <div className="actions">
         {actions.map((action) => (
           <button

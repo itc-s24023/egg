@@ -1,6 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
+import PwaInstallPrompt from "../PwaInstallPrompt";
 
 type AuthCardProps = {
   mode: "login" | "register";
@@ -60,6 +61,7 @@ export default function AuthCard({
           {signingIn ? "Googleに接続中..." : "Googleでログイン"}
         </button>
       </section>
+      <PwaInstallPrompt />
     </main>
   );
 }
