@@ -21,6 +21,12 @@ Firebase Web SDKは `src/lib/firebase.ts` で初期化し、メール/パスワ�
 
 Firebase Analyticsは `getFirebaseAnalytics()` をブラウザー上で呼び出してください。
 
+## スマートフォンアプリとして使う
+
+このアプリはPWAとして、iPhone/iPadとAndroidのホーム画面に追加して起動できます。公開環境ではHTTPSが必要です。iPhone/iPadはSafariの共有メニューから「ホーム画面に追加」、AndroidはChromeのメニューから「アプリをインストール」または「ホーム画面に追加」を選択してください。画面下の「ホーム画面に追加」ボタンからも案内を確認できます。
+
+PCのブラウザーでもスマートフォンと同じ幅の画面でプレイできます。ネイティブアプリストアでの配布とオフライン利用には対応していません。Firebase Authenticationを使う公開環境では、Firebase Consoleの承認済みドメインに公開先ドメインを登録してください。
+
 ## 実装済み
 
 - Firebase Authenticationによるメール/パスワード・Google登録、ログイン、ログアウト

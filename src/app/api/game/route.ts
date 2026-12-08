@@ -195,12 +195,11 @@ export async function POST(request: Request) {
       }
     }
     const counts = gomokuCounts(next);
-    const recommendedMove = result ? null : chooseGomokuMove(next, "user");
     if (result) {
       const experienceDelta = result === "win" ? 15 : result === "draw" ? 8 : 3;
       await saveGameResult(userId, character.name, gameType, result, experienceDelta, result === "win" ? 5 : 2);
     }
-    return NextResponse.json({ board: next, result, counts, cpuMove, recommendedMove });
+    return NextResponse.json({ board: next, result, counts, cpuMove });
   }
   if (["tic_tac_toe", "othello", "gomoku"].includes(gameType)) {
     const size = gameType === "tic_tac_toe" ? 9 : gameType === "othello" ? 64 : 225;

@@ -6,7 +6,7 @@ import AuthCard from "./components/AuthCard";
 import CarePanel from "./components/CarePanel";
 import CharacterSummary from "./components/CharacterSummary";
 import ChatPanel from "./components/ChatPanel";
-import RpsPanel from "./components/RpsPanel";
+import RpsPanel, { type RpsChoice } from "./components/RpsPanel";
 import SettingsPanel from "./components/SettingsPanel";
 import StatusCard from "./components/StatusCard";
 import GamesPanel from "./GamesPanel";
@@ -19,6 +19,8 @@ import {
 } from "@/src/lib/firebase";
 
 type ApiResponse = { error?: string };
+type AppScreen = "home" | "games" | "settings";
+type GameMode = "rock-paper-scissors" | "board-games";
 
 async function readJson<T>(response: Response): Promise<T | null> {
   const body = await response.text();
@@ -40,8 +42,12 @@ export default function Home() {
   const [sending, setSending] = useState(false);
   const [gameResult, setGameResult] = useState("");
   const [gameResultType, setGameResultType] = useState<"win" | "lose" | "draw" | null>(null);
+  const [gamePlayerChoice, setGamePlayerChoice] = useState<RpsChoice | null>(null);
+  const [gameOpponent, setGameOpponent] = useState<RpsChoice | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [signingIn, setSigningIn] = useState(false);
+  const [activeScreen, setActiveScreen] = useState<AppScreen>("home");
+  const [gameMode, setGameMode] = useState<GameMode>("rock-paper-scissors");
 
   const load = async () => {
     const response = await fetch("/api/state");
@@ -163,22 +169,24 @@ export default function Home() {
     setSending(false);
   }
 
-  async function playRps(choice: "rock" | "paper" | "scissors") {
+  async function playRps(choice: RpsChoice) {
     setGameResult("");
     setGameResultType(null);
+    setGamePlayerChoice(null);
+    setGameOpponent(null);
     const response = await fetch("/api/game", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ choice }),
     });
-    const data = await readJson<ApiResponse & { opponent?: string; result?: "win" | "lose" | "draw" }>(response);
+    const data = await readJson<ApiResponse & { opponent?: RpsChoice; result?: "win" | "lose" | "draw" }>(response);
     if (!response.ok) setError(data?.error ?? "ゲームの実行に失敗しました。");
     else if (data?.opponent && data.result) {
+      setGamePlayerChoice(choice);
+      setGameOpponent(data.opponent);
       setGameResultType(data.result);
       setGameResult(
-        `相手は${data.opponent}。${
-          data.result === "win" ? "あなたの勝ち！" : data.result === "lose" ? "負けても大丈夫。次はきっと勝てるよ！" : "引き分け！"
-        }`,
+        data.result === "win" ? "あなたの勝ち！" : data.result === "lose" ? "負けても大丈夫。次はきっと勝てるよ！" : "😐"
       );
       await load();
     }
@@ -202,6 +210,17 @@ export default function Home() {
     } else setError(data?.error ?? "育成データを初期化できませんでした。");
   }
 
+  async function logout() {
+    const response = await fetch("/api/auth/logout", { method: "POST" });
+    if (!response.ok) {
+      setError("ログアウトに失敗しました。時間をおいて再試行してください。");
+      return;
+    }
+    await signOutFromFirebase();
+    setState(null);
+    setActiveScreen("home");
+  }
+
   if (!state?.character) {
     return (
       <AuthCard
@@ -220,50 +239,108 @@ export default function Home() {
   }
 
   const { character } = state;
+  const screenTitles: Record<AppScreen, string> = {
+    home: "ホーム",
+    games: "ゲーム",
+    settings: "キャラクター設定",
+  };
+  const navigation: Array<{ id: AppScreen; label: string; icon: string }> = [
+    { id: "home", label: "ホーム", icon: "🏠" },
+    { id: "games", label: "ゲーム", icon: "🎮" },
+    { id: "settings", label: "設定", icon: "⚙️" },
+  ];
+
   return (
-    <main className="dashboard">
-      <header>
-        <div>
+    <main className="app-shell">
+      <header className="app-header">
+        <div className="app-header-title">
           <p className="eyebrow">AI ごっち</p>
-          <h1>{character.name}のお部屋</h1>
+          <h1>{activeScreen === "home" ? `${character.name}のお部屋` : screenTitles[activeScreen]}</h1>
         </div>
-        <button
-          className="secondary"
-          onClick={async () => {
-            await fetch("/api/auth/logout", { method: "POST" });
-            await signOutFromFirebase();
-            setState(null);
-          }}
-        >
-          ログアウト
-        </button>
       </header>
-      <CharacterSummary character={character} />
-      <StatusCard character={character} />
-      <CarePanel
-        canFeed={state.canFeed}
-        canPlay={state.canPlay}
-        canSleep={state.canSleep}
-        sleepsToday={state.sleepsToday}
-        onCare={(action) => void care(action)}
-      />
-      <RpsPanel result={gameResult} resultType={gameResultType} onPlay={(choice) => void playRps(choice)} />
-      <GamesPanel onGameComplete={() => void load()} />
-      <ChatPanel
-        character={character}
-        message={message}
-        sending={sending}
-        error={error}
-        onMessageChange={setMessage}
-        onSubmit={chat}
-      />
-      <SettingsPanel
-        analysis={analysis}
-        growthStage={character.growthStage}
-        personalityType={character.personalityType}
-        onAnalyze={() => void analyze()}
-        onReset={() => void resetCharacter()}
-      />
+      {error && <p className="screen-error" role="alert">{error}</p>}
+      <div className="app-screen-container">
+        <section className="app-screen home-screen" hidden={activeScreen !== "home"} aria-label="ホームとトーク">
+          <CharacterSummary character={character} />
+          <StatusCard character={character} />
+          <CarePanel
+            canFeed={state.canFeed}
+            canPlay={state.canPlay}
+            canSleep={state.canSleep}
+            sleepsToday={state.sleepsToday}
+            onCare={(action) => void care(action)}
+          />
+          <ChatPanel
+            character={character}
+            message={message}
+            sending={sending}
+            onMessageChange={setMessage}
+            onSubmit={chat}
+          />
+        </section>
+
+        <section className="app-screen games-screen" hidden={activeScreen !== "games"} aria-label="ゲーム">
+          <div className="game-mode-switch" role="group" aria-label="ゲームの種類">
+            <button
+              className={gameMode === "rock-paper-scissors" ? "selected" : "secondary"}
+              aria-pressed={gameMode === "rock-paper-scissors"}
+              onClick={() => setGameMode("rock-paper-scissors")}
+            >
+              じゃんけん
+            </button>
+            <button
+              className={gameMode === "board-games" ? "selected" : "secondary"}
+              aria-pressed={gameMode === "board-games"}
+              onClick={() => setGameMode("board-games")}
+            >
+              ボードゲーム
+            </button>
+          </div>
+          <div className="game-mode-content">
+            <div className="game-mode-panel" hidden={gameMode !== "rock-paper-scissors"}>
+              <RpsPanel
+                result={gameResult}
+                resultType={gameResultType}
+                playerChoice={gamePlayerChoice}
+                opponent={gameOpponent}
+                onPlay={(choice) => void playRps(choice)}
+              />
+            </div>
+            <div className="game-mode-panel board-game-panel" hidden={gameMode !== "board-games"}>
+              <GamesPanel onGameComplete={() => void load()} />
+            </div>
+          </div>
+        </section>
+
+        <section className="app-screen settings-screen" hidden={activeScreen !== "settings"} aria-label="キャラクター分析と設定">
+          <SettingsPanel
+            analysis={analysis}
+            growthStage={character.growthStage}
+            personalityType={character.personalityType}
+            status={character.status}
+            onAnalyze={() => void analyze()}
+            onReset={() => void resetCharacter()}
+            onLogout={() => void logout()}
+          />
+        </section>
+      </div>
+      <nav className="bottom-nav" aria-label="メインメニュー">
+        {navigation.map(({ id, label, icon }) => (
+          <button
+            key={id}
+            className={activeScreen === id ? "bottom-nav-item active" : "bottom-nav-item"}
+            type="button"
+            aria-current={activeScreen === id ? "page" : undefined}
+            onClick={() => {
+              setActiveScreen(id);
+              setError("");
+            }}
+          >
+            <span className="bottom-nav-icon" aria-hidden="true">{icon}</span>
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
     </main>
   );
 }
