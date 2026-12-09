@@ -57,21 +57,59 @@ export function getPersonalitySpeechStyle(personalityType: string | null): strin
   return "やさしく親しみやすい口調で話してください。";
 }
 
-const childImages: Record<CharacterPersonalityType, string[]> = {
-  "ひだまり型": ["01_はなまる.png", "06_沖縄シーサー.png"],
-  "はかせ型": ["06_どんぐりん.png", "08_めがねん.png"],
-  "おどけ型": ["ピザ.png", "09_あめり.png"],
-  "しんし型": ["03_ロックン.png", "07_つきの.png", "07_侍ネコ.png"],
+type CharacterImageSet = {
+  child: string;
+  adult: [string, string, string];
 };
 
-const adultImages: Record<CharacterPersonalityType, string[]> = {
-  "ひだまり型": ["ギャル/はなまるギャル.png", "クール/クールなはなまる.png", "チュウ二/中二病なはなまる.png"],
-  "はかせ型": ["ギャル/ウインクするギャルどんぐりん-25.png", "クール/クールなどんぐりん-27.png", "チュウ二/中二病どんぐりん.png"],
-  "おどけ型": ["ギャル/ギャル風ピザ.png", "クール/クールなピザキャラクター-7.png", "チュウ二/黒紫の邪気眼ピザキャラ-2.png"],
-  "しんし型": ["ギャル/ピンクと金のギャル風ロックン-20.png", "クール/クールなロックン.png", "チュウ二/中二病ロックンの黒紫決めポーズ-12.png"],
+const characterImages: Record<CharacterPersonalityType, CharacterImageSet[]> = {
+  "ひだまり型": [
+    {
+      child: "01_はなまる.png",
+      adult: ["ギャル/はなまるギャル.png", "クール/クールなはなまる.png", "チュウ二/中二病なはなまる.png"],
+    },
+    {
+      child: "06_沖縄シーサー.png",
+      adult: ["ギャル/ギャル風シーサー.png", "クール/クールな沖縄シーサー.png", "チュウ二/中二病シーサー.png"],
+    },
+  ],
+  "はかせ型": [
+    {
+      child: "06_どんぐりん.png",
+      adult: ["ギャル/ウインクするギャルどんぐりん-25.png", "クール/クールなどんぐりん-27.png", "チュウ二/中二病どんぐりん.png"],
+    },
+    {
+      child: "08_めがねん.png",
+      adult: ["ギャル/ギャルめがねんのウインクピース.png", "クール/クールなめがねん.png", "チュウ二/めがねんの中二病.png"],
+    },
+  ],
+  "おどけ型": [
+    {
+      child: "ピザ.png",
+      adult: ["ギャル/ギャル風ピザ.png", "クール/クールなピザキャラクター-7.png", "チュウ二/黒紫の邪気眼ピザキャラ-2.png"],
+    },
+    {
+      child: "09_あめり.png",
+      adult: ["ギャル/ギャルあめり.png", "クール/クールあめり.png", "チュウ二/中二病あめり.png"],
+    },
+  ],
+  "しんし型": [
+    {
+      child: "03_ロックン.png",
+      adult: ["ギャル/ピンクと金のギャル風ロックン-20.png", "クール/クールなロックン.png", "チュウ二/中二病ロックンの黒紫決めポーズ-12.png"],
+    },
+    {
+      child: "07_つきの.png",
+      adult: ["ギャル/ギャル風つきのウインクポーズ-17.png", "クール/月のクール.png", "チュウ二/黒紫の邪気眼つき-10.png"],
+    },
+    {
+      child: "07_侍ネコ.png",
+      adult: ["ギャル/ピンク系ギャル侍ネコ-13.png", "クール/クール侍ネコ.png", "チュウ二/黒紫の邪気眼侍ネコ-8.png"],
+    },
+  ],
 };
 
-const eggImages = ["オレンジ卵.png", "ミント色たまご.png", "ピンクい卵.png"];
+const eggImages = ["オレンジ卵.png", "ミント色たまご.png"];
 
 export function getCharacterImage(
   name: string,
@@ -92,12 +130,14 @@ export function getCharacterImage(
     "おどけ型": "odoke",
     "しんし型": "shinshi",
   }[personalityType];
+  const images = characterImages[personalityType];
+  const characterIndex = hash % images.length;
 
   if (growthStage === "せいちょう") {
-    const images = adultImages[personalityType];
-    return { src: `/characters/${folder}/${images[hash % images.length]}`, personalityType };
+    const adultImages = images[characterIndex].adult;
+    const styleIndex = Math.floor(hash / images.length) % adultImages.length;
+    return { src: `/characters/${folder}/${adultImages[styleIndex]}`, personalityType };
   }
 
-  const images = childImages[personalityType];
-  return { src: `/characters/${folder}/${images[hash % images.length]}`, personalityType };
+  return { src: `/characters/${folder}/${images[characterIndex].child}`, personalityType };
 }
