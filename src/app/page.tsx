@@ -261,7 +261,7 @@ export default function Home() {
       {error && <p className="screen-error" role="alert">{error}</p>}
       <div className="app-screen-container">
         <section className="app-screen home-screen" hidden={activeScreen !== "home"} aria-label="ホームとトーク">
-          <CharacterSummary character={character} />
+          <CharacterSummary character={character} isVisible={activeScreen === "home"} />
           <StatusCard character={character} />
           <CarePanel
             canFeed={state.canFeed}
