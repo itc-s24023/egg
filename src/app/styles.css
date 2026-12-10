@@ -1122,6 +1122,22 @@ body:has(.app-shell) {
   padding: 0 12px 8px;
 }
 
+.auth-loading {
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: var(--color-ink-soft);
+  text-align: center;
+}
+
+.auth-loading p {
+  margin: 0;
+}
+
+.auth-loading button {
+  width: auto;
+}
+
 .app-screen {
   min-width: 0;
   min-height: 0;
@@ -1134,7 +1150,8 @@ body:has(.app-shell) {
 
 .home-screen {
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: start;
   gap: 8px;
 }
 
@@ -1242,47 +1259,61 @@ body:has(.app-shell) {
   font-size: 1rem;
 }
 
-.home-screen .chat {
+.care-screen {
+  display: grid;
+  align-content: start;
+}
+
+.care-screen .care {
+  width: 100%;
+}
+
+.chat-screen {
   display: flex;
   min-height: 0;
+}
+
+.chat-screen .chat {
+  display: flex;
+  min-height: 0;
+  flex: 1;
   flex-direction: column;
-  padding: 10px 12px;
+  padding: 14px;
 }
 
-.home-screen .chat h2 {
+.chat-screen .chat h2 {
   flex: 0 0 auto;
-  margin: 0 0 5px;
-  font-size: .92rem;
+  margin: 0 0 8px;
+  font-size: 1rem;
 }
 
-.home-screen .messages {
+.chat-screen .messages {
   height: auto;
   min-height: 0;
   flex: 1 1 auto;
-  gap: 6px;
-  margin: 0 0 7px;
-  padding: 3px 1px;
+  margin: 0 0 10px;
+  padding: 4px 1px;
 }
 
-.home-screen .messages p {
-  padding: 7px 10px;
-  border-radius: 13px;
-  font-size: .82rem;
+.chat-screen .messages p {
+  padding: 9px 12px;
+  border-radius: 15px;
+  font-size: .88rem;
   line-height: 1.4;
 }
 
-.home-screen .chat form {
+.chat-screen .chat form {
   flex: 0 0 auto;
   gap: 6px;
 }
 
-.home-screen .chat input {
+.chat-screen .chat input {
   min-height: 42px;
   padding: 8px 11px;
   font-size: .84rem;
 }
 
-.home-screen .chat form button {
+.chat-screen .chat form button {
   min-height: 42px;
   padding: 8px 13px;
   font-size: .82rem;
@@ -1590,8 +1621,8 @@ body:has(.app-shell) {
   z-index: 5;
   display: grid;
   min-height: calc(62px + env(safe-area-inset-bottom));
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 5px 12px max(5px, env(safe-area-inset-bottom));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 5px 5px max(5px, env(safe-area-inset-bottom));
   border-top: 1px solid #f0e0d7;
   background: rgb(255 253 251 / 96%);
   box-shadow: 0 -5px 18px rgb(115 67 43 / 5%);
@@ -1607,7 +1638,8 @@ body:has(.app-shell) {
   padding: 3px 6px;
   background: transparent;
   color: #8a746b;
-  font-size: .67rem;
+  font-size: .64rem;
+  text-decoration: none;
 }
 
 .bottom-nav-item:hover:not(:disabled) {
