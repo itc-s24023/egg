@@ -1162,31 +1162,39 @@ body:has(.app-shell) {
 }
 
 .home-screen .pet {
+  flex-direction: column;
+  align-items: center;
   min-height: 90px;
   gap: 12px;
   padding: 8px 12px;
+  text-align: center;
 }
 
 .home-screen .pet-visual {
-  flex-basis: 128px;
-  width: 128px;
-  height: 128px;
+  flex: 0 0 auto;
+  width: min(384px, 100%, max(96px, calc(100dvh - 400px)));
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.home-screen .pet > div:not(.pet-visual) {
+  width: 100%;
 }
 
 .home-screen .pet .badge {
   min-height: 22px;
   padding: 2px 9px;
-  font-size: .7rem;
+  font-size: clamp(.9rem, 6vw, 1.6rem);
 }
 
 .home-screen .pet h2 {
   margin: 4px 0;
-  font-size: 1rem;
+  font-size: clamp(1.5rem, 7vw, 2.5rem);
 }
 
 .home-screen .pet p {
   margin: 2px 0 0;
-  font-size: .73rem;
+  font-size: clamp(.9rem, 5vw, 1.6rem);
   line-height: 1.35;
 }
 
@@ -1681,12 +1689,6 @@ body:has(.app-shell) {
     min-height: 72px;
   }
 
-  .home-screen .pet-visual {
-    flex-basis: 108px;
-    width: 108px;
-    height: 108px;
-  }
-
   .home-screen .stats > div:not(.personality-stats) {
     padding: 5px;
   }
@@ -1703,13 +1705,7 @@ body:has(.app-shell) {
   }
 
   .home-screen .pet {
-    flex-direction: row;
-    text-align: left;
-  }
-
-  .home-screen .pet-visual {
-    flex-basis: 108px;
-    width: 108px;
-    height: 108px;
+    flex-direction: column;
+    text-align: center;
   }
 }

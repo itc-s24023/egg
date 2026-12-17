@@ -14,7 +14,7 @@ type CarePanelProps = {
 
 export default function CarePanel({ canFeed, canPlay, canSleep, sleepsToday, onCare }: CarePanelProps) {
   return (
-    <section className="care compact-care card">
+    <section className="care compact-care">
       <h2>お世話する</h2>
       <p className="hint">
         {!canFeed || !canPlay ? "ごはん・遊ぶは会話/ゲーム後に解放" : ""}
