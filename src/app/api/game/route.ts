@@ -153,6 +153,9 @@ export async function POST(request: Request) {
   const characterSnapshot = await characterRef(userId).get();
   const character = characterSnapshot.data();
   if (!characterSnapshot.exists || !character?.status) return NextResponse.json({ error: "キャラクターが見つかりません。" }, { status: 404 });
+  if (character.growthStage === "たまご") {
+    return NextResponse.json({ error: "キャラクターがたまごから孵化すると、ゲームで遊べるようになります。" }, { status: 403 });
+  }
   if (gameType === "othello") {
     if (!board || board.length !== 64 || typeof index !== "number" || !Number.isInteger(index) || index < 0 || index >= 64 || board.some((cell) => cell !== null && cell !== "user" && cell !== "ai")) {
       return NextResponse.json({ error: "不正な盤面です。" }, { status: 400 });
