@@ -1333,6 +1333,23 @@ body:has(.app-shell) {
   gap: 8px;
 }
 
+.game-locked-message {
+  grid-row: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.game-locked-message h2 {
+  color: var(--color-accent-dark);
+}
+
+.game-locked-message p {
+  margin-bottom: 0;
+  color: var(--color-ink-soft);
+}
+
 .game-mode-switch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

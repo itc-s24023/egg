@@ -321,12 +321,10 @@ export default function View({
       </header>
       {error && <p className="screen-error" role="alert">{error}</p>}
       <div className="app-screen-container">
-        {screen === "home" && (
-          <section className="app-screen home-screen" aria-label="ホーム">
-            <CharacterSummary character={character} isVisible />
-            <StatusCard character={character} />
-          </section>
-        )}
+        <section className="app-screen home-screen" aria-label="ホーム" hidden={screen !== "home"}>
+          <CharacterSummary character={character} isVisible />
+          <StatusCard character={character} />
+        </section>
 
         {screen === "care" && (
           <section className="app-screen care-screen" aria-label="お世話">
@@ -354,36 +352,45 @@ export default function View({
 
         {screen === "games" && (
           <section className="app-screen games-screen" aria-label="ゲーム">
-            <div className="game-mode-switch" role="group" aria-label="ゲームの種類">
-              <button
-                className={gameMode === "rock-paper-scissors" ? "selected" : "secondary"}
-                aria-pressed={gameMode === "rock-paper-scissors"}
-                onClick={() => setGameMode("rock-paper-scissors")}
-              >
-                じゃんけん
-              </button>
-              <button
-                className={gameMode === "board-games" ? "selected" : "secondary"}
-                aria-pressed={gameMode === "board-games"}
-                onClick={() => setGameMode("board-games")}
-              >
-                ボードゲーム
-              </button>
-            </div>
-            <div className="game-mode-content">
-              <div className="game-mode-panel" hidden={gameMode !== "rock-paper-scissors"}>
-                <RpsPanel
-                  result={gameResult}
-                  resultType={gameResultType}
-                  playerChoice={gamePlayerChoice}
-                  opponent={gameOpponent}
-                  onPlay={(choice) => void playRps(choice)}
-                />
+            {character.growthStage === "たまご" ? (
+              <div className="game-locked-message" role="status">
+                <h2>ゲームはまだ遊べません</h2>
+                <p>キャラクターがたまごから孵化すると、ゲームで遊べるようになります。</p>
               </div>
-              <div className="game-mode-panel board-game-panel" hidden={gameMode !== "board-games"}>
-                <GamesPanel onGameComplete={() => void load()} />
-              </div>
-            </div>
+            ) : (
+              <>
+                <div className="game-mode-switch" role="group" aria-label="ゲームの種類">
+                  <button
+                    className={gameMode === "rock-paper-scissors" ? "selected" : "secondary"}
+                    aria-pressed={gameMode === "rock-paper-scissors"}
+                    onClick={() => setGameMode("rock-paper-scissors")}
+                  >
+                    じゃんけん
+                  </button>
+                  <button
+                    className={gameMode === "board-games" ? "selected" : "secondary"}
+                    aria-pressed={gameMode === "board-games"}
+                    onClick={() => setGameMode("board-games")}
+                  >
+                    ボードゲーム
+                  </button>
+                </div>
+                <div className="game-mode-content">
+                  <div className="game-mode-panel" hidden={gameMode !== "rock-paper-scissors"}>
+                    <RpsPanel
+                      result={gameResult}
+                      resultType={gameResultType}
+                      playerChoice={gamePlayerChoice}
+                      opponent={gameOpponent}
+                      onPlay={(choice) => void playRps(choice)}
+                    />
+                  </div>
+                  <div className="game-mode-panel board-game-panel" hidden={gameMode !== "board-games"}>
+                    <GamesPanel onGameComplete={() => void load()} />
+                  </div>
+                </div>
+              </>
+            )}
           </section>
         )}
 
